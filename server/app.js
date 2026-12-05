@@ -139,6 +139,7 @@ export async function createApp(config, store, { staticFiles = true, logger = fa
     if (!request.url.startsWith('/api/')) return;
     reply.header('Cache-Control', 'private, no-store');
     if (safeMethods.has(request.method)) return;
+    if (config.readOnly) return reply.code(503).header('Retry-After', '60').send({ message: '数据库迁移中，请稍后重试保存。' });
 
     const origin = request.headers.origin;
     const expected = config.origin || `http://${request.headers.host}`;

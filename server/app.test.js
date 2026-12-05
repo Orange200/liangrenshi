@@ -15,6 +15,18 @@ const config = {
   secret: 'local test only: unique fixture value',
 };
 
+test('migration mode prevents writes before reaching storage and allows reads', async context => {
+  const app = await createApp({ ...config, readOnly: true }, {}, { staticFiles: false });
+  context.after(() => app.close());
+  for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
+    const response = await app.inject({ method, url: '/api/login', payload: {} });
+    assert.equal(response.statusCode, 503);
+    assert.equal(response.headers['retry-after'], '60');
+    assert.match(response.json().message, /迁移/);
+  }
+  assert.equal((await app.inject('/api/session')).statusCode, 200);
+});
+
 test('online mode protects data and enforces session roles', async context => {
   const sessions = new Map();
   const app = await createApp(config, {

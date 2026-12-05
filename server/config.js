@@ -92,5 +92,5 @@ export function readConfig(env) {
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PORT 配置有误。');
   const host = env.KITCHEN_HOST || (env.RENDER ? '0.0.0.0' : '127.0.0.1');
   if (!isIP(host)) throw new Error('KITCHEN_HOST 应为监听 IP 地址。');
-  return { accounts, database: databaseConfig(env), email: emailConfig(env, origin), host, origin, port, secret, render: Boolean(env.RENDER), secureCookie: origin?.startsWith('https://') ?? false };
+  return { accounts, database: databaseConfig(env), email: emailConfig(env, origin), host, origin, port, secret, readOnly: env.DB_READ_ONLY === 'true', render: Boolean(env.RENDER), secureCookie: origin?.startsWith('https://') ?? false };
 }

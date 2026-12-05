@@ -242,7 +242,7 @@ export function createMySqlStore(pool) {
           if (previous) return { order: owned(previous), created: false };
 
           const ids = [...new Set(input.items.map(item => item.dishId))];
-          const [rows] = await db.execute(`SELECT ${dishFields} FROM kitchen_dishes WHERE id IN (${ids.map(() => '?').join(', ')}) FOR SHARE`, ids);
+          const [rows] = await db.execute(`SELECT ${dishFields} FROM kitchen_dishes WHERE id IN (${ids.map(() => '?').join(', ')}) FOR UPDATE`, ids);
           const dishes = new Map(rows.map(row => [row.id, dishFromRow(row)]));
           const items = input.items.map(item => {
             const dish = dishes.get(item.dishId);
